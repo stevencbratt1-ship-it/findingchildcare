@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Find child care near you</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{--bg:#f3f8fb;--surface:#fff;--ink:#14303f;--muted:#53707f;--line:#cfe0e9;--brand:#0f6b86;--brand-ink:#fff;--sun:#ffc533;--sun-ink:#3a2a00;--ok:#1d7a4d;--c-center:#1f62c4;--c-home:#d63f3c;--c-pre:#7240c4;--c-after:#11805a;--on-tc:#fff;--hero:#fff1c9;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1b23;--surface:#16293348;--ink:#e6f1f6;--muted:#9bb5c2;--line:#2a4352;--brand:#5cc3df;--brand-ink:#06222c;--sun:#ffc533;--sun-ink:#3a2a00;--ok:#6fd6a0}}
+:root[data-theme="dark"]{--bg:#0e1b23;--surface:#162933;--ink:#e6f1f6;--muted:#9bb5c2;--line:#2a4352;--brand:#5cc3df;--brand-ink:#06222c;--ok:#6fd6a0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--surface:#162933}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-center:#7db0ff;--c-home:#ff8f8b;--c-pre:#bda3f5;--c-after:#5fd9a4;--on-tc:#0e1b23;--hero:#1f3040}}
+:root[data-theme="dark"]{--c-center:#7db0ff;--c-home:#ff8f8b;--c-pre:#bda3f5;--c-after:#5fd9a4;--on-tc:#0e1b23;--hero:#1f3040}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.55 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;line-height:1.1;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.hero{padding:40px 28px 30px;margin:20px 0 28px;border-radius:24px;background:var(--hero);position:relative;overflow:hidden}
+header.hero::before{content:"";position:absolute;inset:0 0 auto 0;height:10px;background:linear-gradient(90deg,var(--c-center),var(--c-pre),var(--c-home),var(--sun),var(--c-after))}
+.t-Center{--tc:var(--c-center)}.t-Home{--tc:var(--c-home)}.t-Preschool{--tc:var(--c-pre)}.t-After-school{--tc:var(--c-after)}
+.typ{background:var(--tc);color:var(--on-tc);padding:2px 10px;border-radius:99px;font-size:.85rem;font-weight:600;margin-right:4px}
+.card .primary{background:var(--tc);color:var(--on-tc)}
+.search .primary{background:var(--c-home);color:var(--on-tc)}
+input[value=Center]{accent-color:var(--c-center)}input[value=Home]{accent-color:var(--c-home)}input[value=Preschool]{accent-color:var(--c-pre)}input[value=After-school]{accent-color:var(--c-after)}
+h1{font-weight:800;font-size:clamp(2rem,6vw,3.4rem);max-width:15ch;letter-spacing:-.02em}
+.hero p{max-width:52ch;color:var(--muted);font-size:1.1rem;margin:14px 0 22px}
+.search{display:flex;gap:10px;flex-wrap:wrap;max-width:640px}
+.search input{flex:1 1 240px;font:inherit;padding:14px 16px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
+button,.btn{font:600 1rem Figtree,system-ui,sans-serif;cursor:pointer;border-radius:12px;border:0;padding:13px 20px}
+.primary{background:var(--brand);color:var(--brand-ink)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+main.layout{display:grid;grid-template-columns:260px 1fr;gap:28px;padding-bottom:60px}
+@media (max-width:760px){main.layout{grid-template-columns:1fr}}
+aside{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;align-self:start;border-top:8px solid var(--c-after)}
+aside h2{font-size:1.1rem;margin-bottom:12px}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font-weight:600;margin-bottom:6px}
+label.opt{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer}
+select{width:100%;font:inherit;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--brand)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.bar h2{font-size:1.4rem}
+.bar select{width:auto}
+.list{display:grid;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-left:8px solid var(--tc,var(--line));border-radius:16px;padding:18px 20px;display:grid;gap:10px}
+.card.saved{box-shadow:0 0 0 3px var(--sun)}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.card h3{font-size:1.25rem}
+.sub{color:var(--muted);font-size:.95rem}
+.price{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.3rem;white-space:nowrap;text-align:right;color:var(--tc)}
+.price small{display:block;font:500 .8rem Figtree,sans-serif;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:.85rem;padding:3px 10px;border-radius:99px;border:1px solid var(--line)}
+.tag.sub-ok{background:var(--sun);color:var(--sun-ink);border-color:var(--sun);font-weight:600}
+.open{color:var(--ok);font-weight:600;font-size:.9rem}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{background:transparent;border:2px solid var(--line);color:var(--ink);padding:9px 16px}
+.ghost[aria-pressed=true]{border-color:var(--brand);color:var(--brand)}
+.empty{padding:36px 20px;text-align:center;border:2px dashed var(--line);border-radius:16px;color:var(--muted)}
+dialog{border:0;border-radius:18px;padding:24px;max-width:440px;width:calc(100% - 32px);background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog label{display:block;font-weight:600;margin:12px 0 4px}
+dialog input,dialog textarea{width:100%;font:inherit;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.note{font-size:.85rem;color:var(--muted);margin-top:24px}
+.toprow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.acct{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.clog{height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--bg);margin:12px 0}
+.msg{max-width:82%;padding:8px 12px;border-radius:14px;font-size:.95rem;overflow-wrap:anywhere}
+.msg time{display:block;font-size:.75rem;opacity:.75}
+.msg.me{align-self:flex-end;background:var(--brand);color:var(--brand-ink)}
+.msg.them{align-self:flex-start;background:var(--surface);border:1px solid var(--line)}
+.cform{display:flex;gap:8px}.cform input{flex:1}
+.aerr{color:#b3261e;font-weight:600;margin:10px 0 0}
+:root[data-theme=dark] .aerr{color:#ff9a93}
+.conv{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:12px}
+.conv small{display:block;color:var(--muted);font-weight:400}
+#adlg .tabs{display:flex;gap:8px;margin:14px 0 4px}
+#sdlg fieldset{margin:16px 0}
+dialog input[type=radio],dialog input[type=checkbox]{width:auto}
+dialog label.opt{margin:0;font-weight:400;align-items:flex-start;padding:6px 0}
+.sw{display:inline-flex;gap:4px;vertical-align:middle;margin-left:6px}
+.mapbox{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:16px}
+.mapbox>svg{width:100%;height:auto;display:block;border-radius:10px;background:var(--bg)}
+.lbl{fill:var(--muted);font:600 12px Figtree,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.pin{cursor:pointer}
+.pin .sh{fill:var(--tc);stroke:var(--surface);stroke-width:2.5}
+.pin .pr{fill:var(--ink);font:700 11px Figtree,system-ui,sans-serif;text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.pin .ring{fill:none;stroke:var(--ink);stroke-width:3;opacity:0}
+.pin.sv .ring{opacity:1;stroke:var(--sun);stroke-width:4}
+.pin.sel .ring,.pin:focus-visible .ring{opacity:1;stroke:var(--ink)}
+.pin:focus{outline:none}
+.maplegend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 2px 0;font-size:.9rem;color:var(--muted)}
+.maplegend span{display:inline-flex;align-items:center;gap:6px}
+.maplegend svg{width:16px;height:16px;background:none;border-radius:0}
+.maplegend path,.maplegend rect,.maplegend circle{fill:var(--tc);stroke:none}
+.mapinfo{margin-top:10px;padding:12px 14px;border:2px dashed var(--line);border-radius:12px;display:grid;gap:6px}
+.mapinfo.has{border-style:solid;border-left:8px solid var(--tc)}
+.mapinfo h3{font-size:1.1rem}
+
+.s-c{fill:var(--c-center)}.s-h{fill:var(--c-home)}.s-p{fill:var(--c-pre)}.s-a{fill:var(--c-after)}.s-s{fill:var(--sun)}.s-w{fill:var(--surface)}.s-k{fill:var(--ink)}.s-t{fill:var(--tc)}.s-on{fill:var(--on-tc)}
+.k-c{stroke:var(--c-center)}.k-h{stroke:var(--c-home)}.k-a{stroke:var(--c-after)}.k-s{stroke:var(--sun)}.k-t{stroke:var(--tc)}.k-ink{stroke:var(--ink)}.k-w{stroke:var(--surface)}.k-on{stroke:var(--on-tc)}.nf{fill:none}
+svg text{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;font-weight:800}
+.heroart{position:absolute;right:14px;bottom:0;width:min(400px,41%);pointer-events:none}
+.heroart svg,.perk svg{display:block;width:100%;height:auto}
+@media (min-width:901px){header.hero{padding-right:min(43%,430px)}}
+@media (max-width:900px){header.hero{display:flex;flex-direction:column}.heroart{position:static;order:9;width:min(340px,100%);margin:20px auto -30px}}
+.perks{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 0 28px}
+@media (max-width:760px){.perks{grid-template-columns:1fr}}
+.perk{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;gap:14px;align-items:center}
+.perk svg{width:64px;height:64px;flex:none}
+.perk h3{font-size:1.05rem}.perk p{margin:2px 0 0;color:var(--muted);font-size:.92rem}
+.idn{display:flex;gap:12px;align-items:center}
+.art{width:64px;height:64px;flex:none}
+.lockart{display:block;width:150px;max-width:60%;height:auto;margin:0 auto 10px}
+.float{animation:flt 5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.spin{animation:spin 70s linear infinite;transform-box:fill-box;transform-origin:center}
+.drift{animation:drift 9s ease-in-out infinite}
+@keyframes flt{50%{transform:translateY(-8px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes drift{50%{transform:translateX(10px)}}
+@media (prefers-reduced-motion:reduce){.float,.spin,.drift{animation:none}}
+.mini{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.minimap iframe{width:100%;height:230px;border:0;border-radius:12px;display:block}
+#vdlg,#odlg{max-width:620px}
+#odlg details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0}
+#odlg summary{cursor:pointer;font-weight:600}
+#odlg ul{padding-left:18px;margin:6px 0}
+#vdlg article{border:1px solid var(--line);border-left:8px solid var(--tc);border-radius:14px;padding:14px;margin:12px 0;display:grid;gap:10px}
+#vdlg h3{font-size:1.15rem}
+a.btn{text-decoration:none;display:inline-block}
+.gmap{height:min(470px,62vh);border-radius:10px;overflow:hidden;border:1px solid var(--line);position:relative;z-index:0;background:#e5e3df}
+.minimap.lm{height:210px;border-radius:12px;overflow:hidden;border:1px solid var(--line);position:relative;z-index:0;background:#e5e3df}
+.gm-pin{background:none;border:0}
+.gm-pin svg{display:block;width:34px;height:44px;overflow:visible;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));transition:transform .15s;transform-origin:50% 100%}
+.gm-pin .pp{fill:var(--tc);stroke:#fff;stroke-width:2}
+.gm-pin .gl{fill:var(--on-tc)}
+.gm-pin.sel svg{transform:scale(1.28)}
+.gm-pin.sv .pp{stroke:var(--sun);stroke-width:3.5}
+.gm-lbl{position:absolute;left:50%;top:45px;transform:translateX(-50%);background:#fff;color:#202124;font:600 11px Figtree,system-ui,sans-serif;padding:1px 7px;border-radius:9px;box-shadow:0 1px 4px rgba(0,0,0,.35);white-space:nowrap}
+.leaflet-container{font-family:Figtree,system-ui,sans-serif}
+.leaflet-popup-content-wrapper{border-radius:10px;color:#202124}
+.leaflet-popup-content{margin:10px 14px;line-height:1.4}
+.leaflet-bar{border:0!important;box-shadow:0 2px 6px rgba(0,0,0,.3)!important;border-radius:6px!important;overflow:hidden}
+.gmwrap{position:relative}
+.gm-search{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:500;font:600 .92rem Figtree,system-ui,sans-serif;padding:8px 18px;border:0;border-radius:20px;background:#fff;color:#1a56c4;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer}
+.gm-search:hover{background:#f1f3f4}.gm-search:disabled{color:#5f6368;cursor:wait}
+.osmbar{margin-top:8px;font-size:.92rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.osmbar label{display:inline-flex;gap:6px;align-items:center;margin:0;font-weight:400}.osmbar input{width:auto}
+.gm-pin.osm{--tc:#5f6368;--on-tc:#fff}
+.gm-pin.osm svg{width:26px;height:34px}
+.sw i{width:14px;height:14px;border-radius:50%;display:inline-block}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<div class="heroart" aria-hidden="true"><svg viewBox="-24 0 444 300" focusable="false" aria-hidden="true"><ellipse cx="210" cy="290" rx="200" ry="34" class="s-a" opacity=".3"/><circle cx="350" cy="62" r="26" class="s-s"/><g class="spin"><line x1="350" y1="22" x2="350" y2="12" stroke-width="5" stroke-linecap="round" class="k-s" transform="rotate(0 350 62)"/><line x1="350" y1="22" x2="350" y2="12" stroke-width="5" stroke-linecap="round" class="k-s" transform="rotate(30 350 62)"/><line x1="350" y1="22" x2="350" y2="12" stroke-width="5" stroke-linecap="round" class="k-s" transform="rotate(60 350 62)"/><line x1="350" y1="22" x2="350" y2="12" stroke-width="5" stroke-linecap="round" class="k-s" transform="rotate(90 350 62)"/><line x1="350" y1="22" x2="350" y2="12" stroke-width="5" stroke-linecap="round" class="k-s" transform="rotate(120 350 62)"/><line x1="350" y1="22" x2="350" y2="12" stroke-width="5" stroke-linecap="round" class="k-s" transform="rotate(150 350 62)"/><line x1="350" y1="22" x2="350" y2="12" stroke-width="5" stroke-linecap="round" class="k-s" transform="rotate(180 350 62)"/><line x1="350" y1="22" x2="350" y2="12" stroke-width="5" stroke-linecap="round" class="k-s" transform="rotate(210 350 62)"/><line x1="350" y1="22" x2="350" y2="12" stroke-width="5" stroke-linecap="round" class="k-s" transform="rotate(240 350 62)"/><line x1="350" y1="22" x2="350" y2="12" stroke-width="5" stroke-linecap="round" class="k-s" transform="rotate(270 350 62)"/><line x1="350" y1="22" x2="350" y2="12" stroke-width="5" stroke-linecap="round" class="k-s" transform="rotate(300 350 62)"/><line x1="350" y1="22" x2="350" y2="12" stroke-width="5" stroke-linecap="round" class="k-s" transform="rotate(330 350 62)"/></g><path d="M200 30l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" class="s-s"/><path d="M252 76l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" class="s-s"/><path d="M8 252A112 112 0 0 1 232 252" class="nf k-h" stroke-width="12"/><path d="M22 252A98 98 0 0 1 218 252" class="nf k-s" stroke-width="12"/><path d="M36 252A84 84 0 0 1 204 252" class="nf k-a" stroke-width="12"/><path d="M50 252A70 70 0 0 1 190 252" class="nf k-c" stroke-width="12"/><g class="s-w drift"><ellipse cx="22" cy="256" rx="34" ry="14"/><circle cx="12" cy="246" r="14"/><circle cx="34" cy="242" r="17"/></g><g class="s-w drift" style="animation-delay:-4s"><ellipse cx="226" cy="256" rx="34" ry="14"/><circle cx="216" cy="246" r="14"/><circle cx="238" cy="242" r="17"/></g><g class="float"><path d="M42 121Q52 180 68 228M74 103Q70 170 68 228M104 125Q90 180 68 228" class="nf k-ink" stroke-width="1.5" opacity=".6"/><ellipse cx="42" cy="100" rx="17" ry="21" class="s-h"/><ellipse cx="74" cy="82" rx="17" ry="21" class="s-s"/><ellipse cx="104" cy="104" rx="17" ry="21" class="s-p"/><ellipse cx="36" cy="92" rx="4" ry="7" fill="#fff" opacity=".5"/><ellipse cx="68" cy="74" rx="4" ry="7" fill="#fff" opacity=".5"/><ellipse cx="98" cy="96" rx="4" ry="7" fill="#fff" opacity=".5"/></g><circle cx="86" cy="222" r="10" fill="#f1c27d"/><ellipse cx="86" cy="215" rx="9" ry="5" fill="#3b2a20"/><circle cx="82" cy="223" r="1.3" class="s-k"/><circle cx="89" cy="223" r="1.3" class="s-k"/><path d="M83 226q3 3 6 0" class="nf k-ink" stroke-width="1.2" stroke-linecap="round"/><rect x="77" y="233" width="18" height="22" rx="7" class="s-c"/><rect x="79" y="253" width="5" height="13" rx="2" class="s-k"/><rect x="88" y="253" width="5" height="13" rx="2" class="s-k"/><circle cx="120" cy="222" r="10" fill="#c68642"/><ellipse cx="120" cy="215" rx="9" ry="5" fill="#3b2a20"/><circle cx="116" cy="223" r="1.3" class="s-k"/><circle cx="123" cy="223" r="1.3" class="s-k"/><path d="M117 226q3 3 6 0" class="nf k-ink" stroke-width="1.2" stroke-linecap="round"/><rect x="111" y="233" width="18" height="22" rx="7" class="s-h"/><rect x="113" y="253" width="5" height="13" rx="2" class="s-k"/><rect x="122" y="253" width="5" height="13" rx="2" class="s-k"/><circle cx="154" cy="222" r="10" fill="#8d5524"/><ellipse cx="154" cy="215" rx="9" ry="5" fill="#3b2a20"/><circle cx="150" cy="223" r="1.3" class="s-k"/><circle cx="157" cy="223" r="1.3" class="s-k"/><path d="M151 226q3 3 6 0" class="nf k-ink" stroke-width="1.2" stroke-linecap="round"/><rect x="145" y="233" width="18" height="22" rx="7" class="s-p"/><rect x="147" y="253" width="5" height="13" rx="2" class="s-k"/><rect x="156" y="253" width="5" height="13" rx="2" class="s-k"/><path d="M95 244H111M129 244H145M163 241L170 252M77 241L68 228" class="nf" stroke="#c68642" stroke-width="4" stroke-linecap="round"/><rect x="262" y="224" width="42" height="42" rx="6" class="s-c"/><rect x="306" y="224" width="42" height="42" rx="6" class="s-h"/><rect x="284" y="182" width="42" height="42" rx="6" class="s-p"/><text x="283" y="254" font-size="26" text-anchor="middle" class="s-on">A</text><text x="327" y="254" font-size="26" text-anchor="middle" class="s-on">B</text><text x="305" y="212" font-size="26" text-anchor="middle" class="s-on">C</text><ellipse cx="385" cy="236" rx="28" ry="30" fill="#c98f5a"/><ellipse cx="385" cy="240" rx="16" ry="18" fill="#ecc9a0"/><ellipse cx="360" cy="228" rx="8" ry="14" fill="#c98f5a" transform="rotate(20 360 228)"/><ellipse cx="410" cy="228" rx="8" ry="14" fill="#c98f5a" transform="rotate(-20 410 228)"/><ellipse cx="368" cy="263" rx="12" ry="7" fill="#b27a48"/><ellipse cx="402" cy="263" rx="12" ry="7" fill="#b27a48"/><circle cx="366" cy="170" r="9" fill="#c98f5a"/><circle cx="404" cy="170" r="9" fill="#c98f5a"/><circle cx="366" cy="170" r="5" fill="#ecc9a0"/><circle cx="404" cy="170" r="5" fill="#ecc9a0"/><circle cx="385" cy="190" r="24" fill="#c98f5a"/><ellipse cx="385" cy="198" rx="11" ry="8" fill="#ecc9a0"/><ellipse cx="385" cy="194" rx="4" ry="3" fill="#4a2f1d"/><path d="M385 197v4M380 201q5 4 10 0" fill="none" stroke="#4a2f1d" stroke-width="1.5" stroke-linecap="round"/><circle cx="376" cy="184" r="2.4" fill="#2b1a10"/><circle cx="394" cy="184" r="2.4" fill="#2b1a10"/><path d="M385 213l-12-7v14zM385 213l12-7v14z" class="s-h"/><circle cx="385" cy="213" r="3" class="s-h"/></svg></div>
+<div class="toprow"><button class="ghost" id="setbtn" type="button">Display settings</button><span class="acct" id="acct"></span></div>
+<h1>Find child care that fits your family</h1>
+<p>Search local providers by age group, hours, price, and whether they accept assistance. Log in or sign up (it’s free) to search for providers, save favorites, and message them directly.</p>
+<form class="search" role="search" onsubmit="document.getElementById('go').click();return false">
+<input id="q" type="search" placeholder="Neighborhood, ZIP code, or provider name" aria-label="Search providers">
+<button class="primary" id="go" type="button">Search</button>
+</form>
+</header>
+
+<section class="perks" aria-label="Why families use this site"><div class="perk"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="46" width="40" height="10" rx="5" class="s-s k-ink" stroke-width="2"/><rect x="12" y="36" width="40" height="10" rx="5" class="s-s k-ink" stroke-width="2"/><rect x="12" y="26" width="40" height="10" rx="5" class="s-s k-ink" stroke-width="2"/><ellipse cx="32" cy="22" rx="20" ry="8" class="s-s k-ink" stroke-width="2"/><text x="32" y="27" font-size="14" text-anchor="middle" class="s-k">$</text></svg><div><h3>Prices up front</h3><p>See weekly rates and who accepts assistance before you reach out.</p></div></div><div class="perk"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 34L30 14l22 20z" class="s-h"/><rect x="14" y="34" width="32" height="22" class="s-w k-ink" stroke-width="2"/><rect x="26" y="42" width="9" height="14" rx="2" class="s-s"/><path d="M50 8a9 9 0 0 0-9 9c0 7 9 16 9 16s9-9 9-16a9 9 0 0 0-9-9z" class="s-c"/><circle cx="50" cy="17" r="3.5" class="s-w"/></svg><div><h3>Care close to home</h3><p>Browse providers on a map of your neighborhood.</p></div></div><div class="perk"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="8" width="38" height="26" rx="10" class="s-p"/><path d="M14 33l-2 10 11-8z" class="s-p"/><circle cx="17" cy="21" r="2.6" class="s-on"/><circle cx="25" cy="21" r="2.6" class="s-on"/><circle cx="33" cy="21" r="2.6" class="s-on"/><rect x="22" y="30" width="36" height="24" rx="10" class="s-a k-w" stroke-width="3"/><path d="M50 53l4 8-10-6z" class="s-a"/><path d="M33 42l5 5 9-10" class="nf k-on" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h3>Talk to providers directly</h3><p>Message a provider to ask about openings and schedules.</p></div></div></section>
+
+<main class="layout">
+<aside aria-label="Filters">
+<h2>Filters</h2>
+<fieldset><legend>Type of care</legend>
+<label class="opt"><input type="checkbox" name="type" value="Center"> Child care center</label>
+<label class="opt"><input type="checkbox" name="type" value="Home"> Home-based care</label>
+<label class="opt"><input type="checkbox" name="type" value="Preschool"> Preschool</label>
+<label class="opt"><input type="checkbox" name="type" value="After-school"> After-school</label>
+</fieldset>
+<fieldset><legend><label for="age">Child’s age</label></legend>
+<select id="age"><option value="">Any age</option><option value="infant">Infant (0–1)</option><option value="toddler">Toddler (1–3)</option><option value="preschool">Preschool (3–5)</option><option value="school">School age (5+)</option></select>
+</fieldset>
+<fieldset><legend><label for="max">Max weekly price: <output id="maxv">$400</output></label></legend>
+<input id="max" type="range" min="100" max="400" step="10" value="400">
+</fieldset>
+<fieldset><legend>Hours and extras</legend>
+<label class="opt"><input type="checkbox" id="early"> Opens by 6:30 am</label>
+<label class="opt"><input type="checkbox" id="late"> Open past 6 pm</label>
+<label class="opt"><input type="checkbox" id="wknd"> Weekend care</label>
+<label class="opt"><input type="checkbox" id="subsidy"> Accepts assistance</label>
+<label class="opt"><input type="checkbox" id="spots"> Has openings now</label>
+</fieldset>
+<button class="ghost" id="reset" type="button">Clear filters</button>
+</aside>
+
+<section aria-live="polite">
+<div class="bar">
+<h2 id="count">Providers</h2>
+<select id="sort" aria-label="Sort results"><option value="name">Sort: Name</option><option value="price">Sort: Lowest price</option><option value="saved">Sort: Saved first</option></select>
+</div>
+<div class="mapbox">
+<div class="gmwrap" id="gmwrap" hidden><div class="gmap" id="gmap"></div><button class="gm-search" id="osmgo" type="button">Search this area</button></div>
+<div class="osmbar" id="osmbar" hidden><span id="osmst" aria-live="polite"></span> <label class="opt"><input type="checkbox" id="osmshow" checked> Show OpenStreetMap centers</label></div>
+<svg id="map" viewBox="0 0 640 400" role="group" aria-label="Map of provider locations. Each pin is a button.">
+<g id="mapbg"><path d="M-10 150 C120 120 200 210 330 170 S560 150 650 200" fill="none" stroke="var(--brand)" stroke-opacity=".28" stroke-width="16" stroke-linecap="round"/>
+<rect x="250" y="290" width="120" height="80" rx="14" fill="var(--c-after)" fill-opacity=".14"/>
+<g stroke="var(--line)" stroke-linecap="round" fill="none">
+<path d="M0 270 L640 250" stroke-width="10"/><path d="M300 0 L330 400" stroke-width="10"/><path d="M0 60 L640 90" stroke-width="6"/>
+<path d="M130 0 L110 400" stroke-width="5"/><path d="M500 0 L520 400" stroke-width="5"/><path d="M0 345 L640 360" stroke-width="5"/><path d="M0 190 L260 215" stroke-width="4"/>
+</g>
+<text class="lbl" x="150" y="32">Foothills</text><text class="lbl" x="55" y="185">Riverside</text><text class="lbl" x="290" y="205">Downtown</text>
+<text class="lbl" x="470" y="45">Oak Park</text><text class="lbl" x="440" y="300">Mesa View</text></g>
+<g id="pins"></g>
+</svg>
+<div class="maplegend" aria-label="Map key"><b>Key:</b>
+<span class="t-Center"><svg viewBox="-14 -14 28 28"><circle r="11"/></svg>Center</span>
+<span class="t-Home"><svg viewBox="-14 -14 28 28"><rect x="-10" y="-10" width="20" height="20" rx="3"/></svg>Home</span>
+<span class="t-Preschool"><svg viewBox="-14 -14 28 28"><path d="M0-13L12 9H-12Z"/></svg>Preschool</span>
+<span class="t-After-school"><svg viewBox="-14 -14 28 28"><path d="M0-13L13 0 0 13-13 0Z"/></svg>After-school</span>
+<span>Gold ring = saved</span><span>Small gray pin = OpenStreetMap listing (not verified)</span></div>
+<div class="mapinfo" id="mapinfo" aria-live="polite"></div>
+</div>
+<div class="list" id="list"></div>
+<p class="note">These listings are sample data for demonstration, and the map is a simplified sketch with approximate pin positions. Replace them with real providers and verify licensing, availability, and prices directly with each provider.</p>
+</section>
+</main>
+</div>
+
+<dialog id="sdlg" aria-labelledby="st">
+<h3 id="st">Display settings</h3>
+<p class="sub">Pick the colors that are easiest for you to see. Every provider type also has a text label, so color is never the only clue.</p>
+<fieldset><legend>Color scheme</legend><div id="palopts"></div></fieldset>
+<fieldset><legend>Brightness</legend>
+<label class="opt"><input type="radio" name="theme" value="auto"> Match my device</label>
+<label class="opt"><input type="radio" name="theme" value="light"> Light</label>
+<label class="opt"><input type="radio" name="theme" value="dark"> Dark</label>
+</fieldset>
+<label class="opt"><input type="checkbox" id="bigtxt"> Larger text</label>
+<div class="actions" style="margin-top:16px"><button class="primary" id="sclose" type="button">Done</button><button class="ghost" id="sreset" type="button">Reset to standard</button></div>
+</dialog>
+
+<dialog id="adlg" aria-labelledby="at">
+<h3 id="at">Log in</h3>
+<p class="sub">An account is needed to search for and message providers.</p>
+<div class="tabs"><button class="ghost" id="tabin" type="button" aria-pressed="true">Log in</button><button class="ghost" id="tabup" type="button" aria-pressed="false">Sign up</button></div>
+<div id="aname" hidden><label for="an">Your name</label><input id="an" autocomplete="name"></div>
+<label for="ae">Email</label><input id="ae" type="email" autocomplete="email">
+<label for="apw">Password <span class="sub" id="ahint"></span></label><input id="apw" type="password" autocomplete="current-password">
+<p class="aerr" id="aerr" role="alert" hidden></p>
+<div class="actions" style="margin-top:16px"><button class="primary" id="asub" type="button">Log in</button><button class="ghost" id="aclose" type="button">Cancel</button></div>
+<p class="note">Demo only: accounts are saved in this browser, not on a server. Please don't enter a password you use anywhere else.</p>
+</dialog>
+
+<dialog id="cdlg" aria-labelledby="ct">
+<h3 id="ct">Chat</h3>
+<p class="sub" id="cs"></p>
+<div class="clog" id="clog" role="log" aria-live="polite"></div>
+<div class="cform"><input id="cin" aria-label="Type a message" placeholder="Type a message" autocomplete="off"><button class="primary" id="csend" type="button">Send</button></div>
+<div class="actions" style="margin-top:14px"><button class="ghost" id="cclose" type="button">Close</button></div>
+</dialog>
+
+<dialog id="vdlg" aria-labelledby="vt">
+<h3 id="vt">My saved centers</h3>
+<p class="sub">See where each saved center is. Sketch maps are approximate; use the Google Maps buttons for the real location and directions.</p>
+<div id="vlist"></div>
+<div class="actions" style="margin-top:14px"><button class="ghost" id="vclose" type="button">Close</button></div>
+</dialog>
+
+<dialog id="odlg" aria-labelledby="ot">
+<h3 id="ot">Owner dashboard</h3>
+<p class="sub">Only data stored in this browser is shown. Real visitors’ accounts and chats can’t appear here until the site has a server.</p>
+<div id="olist"></div>
+<div class="actions" style="margin-top:14px"><button class="ghost" id="oclose" type="button">Close</button></div>
+</dialog>
+
+<dialog id="mdlg" aria-labelledby="mt">
+<h3 id="mt">My messages</h3>
+<div id="mlist"></div>
+<div class="actions" style="margin-top:14px"><button class="ghost" id="mclose" type="button">Close</button></div>
+</dialog>
+
+<script>
+var P=[
+{n:"Little Sprouts Learning Center",t:"Center",h:"Riverside",z:"85701",ages:["infant","toddler","preschool"],p:310,o:"6:00 am",c:"6:30 pm",w:0,s:1,sp:1,d:"Licensed center with small classrooms and a daily outdoor play block."},
+{n:"Miss Dana’s Family Daycare",t:"Home",h:"Oak Park",z:"85705",ages:["infant","toddler"],p:190,o:"6:00 am",c:"5:30 pm",w:0,s:1,sp:1,d:"Home-based care for up to six children in a quiet neighborhood."},
+{n:"Bright Path Preschool",t:"Preschool",h:"Mesa View",z:"85710",ages:["preschool"],p:260,o:"7:30 am",c:"3:00 pm",w:0,s:0,sp:0,d:"Play-based preschool preparing kids for kindergarten."},
+{n:"After the Bell Club",t:"After-school",h:"Riverside",z:"85701",ages:["school"],p:120,o:"2:30 pm",c:"6:30 pm",w:0,s:1,sp:1,d:"Homework help, snacks, and activities, with pickup from nearby schools."},
+{n:"Nightlight Care Co-op",t:"Center",h:"Downtown",z:"85701",ages:["toddler","preschool","school"],p:340,o:"5:00 am",c:"11:00 pm",w:1,s:1,sp:1,d:"Extended hours for shift workers, with weekend care available."},
+{n:"Tiny Steps Home Childcare",t:"Home",h:"Foothills",z:"85718",ages:["infant","toddler","preschool"],p:215,o:"6:30 am",c:"6:00 pm",w:0,s:0,sp:1,d:"Nurturing home setting with a low child-to-caregiver ratio."},
+{n:"Sunny Days Academy",t:"Center",h:"Oak Park",z:"85705",ages:["infant","toddler","preschool","school"],p:380,o:"6:00 am",c:"6:00 pm",w:0,s:0,sp:0,d:"Full-day program with a bilingual curriculum and summer camp."},
+{n:"Weekend Wonders",t:"Home",h:"Mesa View",z:"85710",ages:["toddler","preschool","school"],p:150,o:"7:00 am",c:"7:00 pm",w:1,s:1,sp:1,d:"Saturday and Sunday care for families with non-traditional schedules."}
+];
+var ART={Center:'<svg class="art" viewBox="0 0 80 80" aria-hidden="true" focusable="false"><circle cx="40" cy="40" r="40" class="s-t" opacity=".14"/><rect x="16" y="30" width="48" height="36" rx="3" class="s-t"/><path d="M40 12v18" class="nf k-ink" stroke-width="2"/><path d="M40 12h14l-4 5 4 5H40z" class="s-s"/><rect x="22" y="37" width="9" height="9" rx="1.5" class="s-w"/><rect x="35.5" y="37" width="9" height="9" rx="1.5" class="s-w"/><rect x="49" y="37" width="9" height="9" rx="1.5" class="s-w"/><rect x="34" y="50" width="12" height="16" rx="2" class="s-s"/></svg>',Home:'<svg class="art" viewBox="0 0 80 80" aria-hidden="true" focusable="false"><circle cx="40" cy="40" r="40" class="s-t" opacity=".14"/><rect x="52" y="20" width="7" height="14" class="s-t"/><path d="M12 42L40 17l28 25z" class="s-t"/><rect x="18" y="42" width="44" height="25" class="s-w k-t" stroke-width="3"/><rect x="40" y="50" width="12" height="17" rx="2" class="s-s"/><path d="M30.5 60C24 55 23 51 26 49a3.5 3.5 0 0 1 4.500 1.500A3.500 3.500 0 0 1 35 49c3 2 2 6-4.500 11z" class="s-h"/></svg>',Preschool:'<svg class="art" viewBox="0 0 80 80" aria-hidden="true" focusable="false"><circle cx="40" cy="40" r="40" class="s-t" opacity=".14"/><rect x="14" y="42" width="24" height="24" rx="4" class="s-t"/><rect x="42" y="42" width="24" height="24" rx="4" class="s-s"/><rect x="28" y="16" width="24" height="24" rx="4" class="s-w k-t" stroke-width="3"/><text x="26" y="60" font-size="17" text-anchor="middle" class="s-on">A</text><text x="54" y="60" font-size="17" text-anchor="middle" class="s-k">B</text><text x="40" y="34" font-size="17" text-anchor="middle" class="s-t">C</text></svg>',"After-school":'<svg class="art" viewBox="0 0 80 80" aria-hidden="true" focusable="false"><circle cx="40" cy="40" r="40" class="s-t" opacity=".14"/><path d="M33 25c0-7 14-7 14 0" class="nf k-t" stroke-width="4" stroke-linecap="round"/><rect x="21" y="24" width="38" height="42" rx="13" class="s-t"/><rect x="27" y="45" width="26" height="15" rx="6" class="s-s"/><path d="M27 41h26" class="nf k-ink" stroke-width="2" opacity=".5"/><circle cx="40" cy="52" r="2.500" class="s-k"/></svg>',lock:'<svg class="lockart" viewBox="0 0 160 100" aria-hidden="true" focusable="false"><ellipse cx="80" cy="94" rx="70" ry="6" class="s-a" opacity=".3"/><rect x="44" y="62" width="32" height="32" rx="5" class="s-c"/><rect x="78" y="62" width="32" height="32" rx="5" class="s-h"/><rect x="61" y="30" width="32" height="32" rx="5" class="s-p"/><text x="60" y="85" font-size="20" text-anchor="middle" class="s-on">A</text><text x="94" y="85" font-size="20" text-anchor="middle" class="s-on">B</text><text x="77" y="53" font-size="20" text-anchor="middle" class="s-on">C</text><g class="float"><path d="M128 55Q120 75 114 92" class="nf k-ink" stroke-width="1.5" opacity=".6"/><ellipse cx="128" cy="38" rx="14" ry="17" class="s-s"/><ellipse cx="123" cy="32" rx="3" ry="6" fill="#fff" opacity=".5"/></g><path d="M26 26l2.500 6 6 2.500-6 2.500-2.500 6-2.500-6-6-2.500 6-2.500z" class="s-s"/></svg>'};
+var LL={"Little Sprouts Learning Center":[32.2300,-110.9890],"Miss Dana’s Family Daycare":[32.2570,-110.9900],"Bright Path Preschool":[32.2080,-110.8330],"After the Bell Club":[32.2250,-110.9840],"Nightlight Care Co-op":[32.2226,-110.9700],"Tiny Steps Home Childcare":[32.3150,-110.9150],"Sunny Days Academy":[32.2640,-110.9780],"Weekend Wonders":[32.2150,-110.8450]};
+var TILE="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",ATTR='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
+var GM=null,GL=null,gSig="",gFail=false,MM=[];
+var GLYPH={Center:'<circle class="gl" cx="17" cy="16" r="5.5"/>',Home:'<rect class="gl" x="12" y="11" width="10" height="10" rx="1.5"/>',Preschool:'<path class="gl" d="M17 10l6 11H11z"/>',"After-school":'<path class="gl" d="M17 9.5l6.5 6.5-6.5 6.5L10.5 16z"/>'};
+function LLof(x){return LL[x.n]||[32.2226,-110.9747]}
+function pinHtml(x){return'<svg viewBox="0 0 34 44" aria-hidden="true"><path class="pp" d="M17 43C17 43 3 27 3 16a14 14 0 0 1 28 0c0 11-14 27-14 27z"/>'+GLYPH[x.t]+'</svg><span class="gm-lbl">$'+x.p+'</span>'}
+function failL(){try{GM&&GM.remove()}catch(e){}GM=null;GL=null;gFail=true;$("gmwrap").hidden=true;$("map").style.display="";draw()}
+function initL(){if(GM||gFail||!window.L)return;
+$("gmwrap").hidden=false;
+try{GM=L.map("gmap",{zoomControl:false,scrollWheelZoom:false}).setView([32.2226,-110.9747],11);
+L.control.zoom({position:"bottomright"}).addTo(GM);
+var tl=L.tileLayer(TILE,{subdomains:"abcd",maxZoom:19,attribution:ATTR}).addTo(GM),ok=0,bad=0;
+tl.on("tileload",function(){ok++});tl.on("tileerror",function(){bad++;if(!ok&&bad>=4)failL()});
+GL=L.layerGroup().addTo(GM);
+GM.on("click",function(){GM.scrollWheelZoom.enable()});GM.on("mouseout",function(){GM.scrollWheelZoom.disable()});
+$("map").style.display="none"}catch(e){GM=null;gFail=true;$("gmwrap").hidden=true}}
+function drawL(r,ids){GL.clearLayers();GM.invalidateSize();var pts=[],selM=null,selX=null;
+r.forEach(function(x){var i=P.indexOf(x),c=LLof(x);pts.push(c);
+var m=L.marker(c,{icon:L.divIcon({className:"gm-pin t-"+x.t+(saved[x.n]?" sv":"")+(sel===i?" sel":""),html:pinHtml(x),iconSize:[34,44],iconAnchor:[17,43],popupAnchor:[0,-44]}),title:x.n+", "+x.t+", $"+x.p+" per week",alt:x.n,zIndexOffset:sel===i?1000:0,riseOnHover:true});
+m.on("click",function(){sel=i;draw()});m.addTo(GL);if(sel===i){selM=m;selX=x}});
+var sig=ids.join(",");
+if(sig!==gSig){gSig=sig;if(pts.length==1)GM.setView(pts[0],14);else if(pts.length)GM.fitBounds(L.latLngBounds(pts),{padding:[50,50],maxZoom:15})}
+else if(selM)GM.panTo(selM.getLatLng());
+if(selM)selM.bindPopup('<b>'+esc(selX.n)+'</b><br>'+selX.t+' · $'+selX.p+' per week<br>'+esc(selX.h)+', '+esc(selX.z),{closeButton:false,offset:[0,-4]}).openPopup()}
+function clearMM(){MM.forEach(function(m){try{m.remove()}catch(e){}});MM=[]}
+function initMini(ids){clearMM();if(!window.L||gFail)return;
+ids.forEach(function(i){var x=P[i],d=document.querySelector('#vdlg .minimap[data-i="'+i+'"]');if(!d)return;var c=LLof(x);
+try{var m=L.map(d,{scrollWheelZoom:false}).setView(c,15);L.tileLayer(TILE,{subdomains:"abcd",maxZoom:19,attribution:ATTR}).addTo(m);
+L.marker(c,{icon:L.divIcon({className:"gm-pin t-"+x.t,html:pinHtml(x),iconSize:[34,44],iconAnchor:[17,43]}),keyboard:false,title:x.n}).addTo(m);MM.push(m);m.invalidateSize()}catch(e){}})}
+
+var GO=null,osmBusy=false,OVP=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
+function osmNote(t){$("osmbar").hidden=false;$("osmst").textContent=t}
+function osmPopup(t,lat,lon){var nm=t.name||t["name:en"]||"Child care (name not listed)",kind=t.amenity=="kindergarten"?"Kindergarten":"Child care",
+ad=[[t["addr:housenumber"],t["addr:street"]].filter(Boolean).join(" "),t["addr:city"],t["addr:postcode"]].filter(Boolean).join(", "),
+ph=t.phone||t["contact:phone"],web=t.website||t["contact:website"],hr=t.opening_hours;
+return'<b>'+esc(nm)+'</b><br>'+kind+(ad?'<br>'+esc(ad):'')+(ph?'<br>Phone: '+esc(ph):'')+(hr?'<br>Hours: '+esc(String(hr).slice(0,120)):'')
++(web&&/^https?:\/\//i.test(web)?'<br><a href="'+esc(web)+'" target="_blank" rel="noopener nofollow">Website</a>':'')
++'<br><a href="https://www.google.com/maps/dir/?api=1&destination='+lat+','+lon+'" target="_blank" rel="noopener">Directions</a>'
++'<br><small>From OpenStreetMap contributors. Not verified: confirm licensing, fees and openings with the center.</small>'}
+function osmFetch(q,i){var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},28000);
+return fetch(OVP[i],{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q),signal:ac.signal})
+.then(function(r){clearTimeout(tm);if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
+.catch(function(e){clearTimeout(tm);if(i+1<OVP.length)return osmFetch(q,i+1);throw e})}
+function searchArea(){
+if(!GM||osmBusy)return;
+if(GM.getZoom()<11){osmNote("Zoom in a little more (city level or closer) to search this area.");return}
+var b=GM.getBounds(),bb=[b.getSouth(),b.getWest(),b.getNorth(),b.getEast()].join(","),
+q='[out:json][timeout:25];(nwr["amenity"="childcare"]('+bb+');nwr["amenity"="kindergarten"]('+bb+'););out center 300;';
+osmBusy=true;$("osmgo").disabled=true;$("osmgo").textContent="Searching…";osmNote("Searching OpenStreetMap…");
+osmFetch(q,0).then(function(j){
+if(!GM)return;
+if(GO)GM.removeLayer(GO);GO=L.layerGroup();var n=0;
+(j.elements||[]).forEach(function(e){var lat=e.lat!=null?e.lat:e.center&&e.center.lat,lon=e.lon!=null?e.lon:e.center&&e.center.lon;
+if(lat==null||lon==null)return;n++;var t=e.tags||{};
+var m=L.marker([lat,lon],{icon:L.divIcon({className:"gm-pin osm",html:'<svg viewBox="0 0 34 44" aria-hidden="true"><path class="pp" d="M17 43C17 43 3 27 3 16a14 14 0 0 1 28 0c0 11-14 27-14 27z"/><circle class="gl" cx="17" cy="16" r="5"/></svg>',iconSize:[26,34],iconAnchor:[13,33],popupAnchor:[0,-32]}),title:(t.name||"Child care")+" (OpenStreetMap)",alt:t.name||"Child care"});
+m.bindPopup(osmPopup(t,lat,lon),{maxWidth:260});m.addTo(GO)});
+if($("osmshow").checked)GM.addLayer(GO);
+osmNote(n?"Found "+n+" child care "+(n==1?"center":"centers")+" in this area from OpenStreetMap"+(n>=300?" (showing the first 300; zoom in to see more)":"")+". Data is community-maintained and may be incomplete.":"No child care centers found here in OpenStreetMap. Coverage varies by country, so this area may simply be unmapped.")})
+.catch(function(){osmNote("Couldn’t load OpenStreetMap results. Check your internet connection and try again in a moment.")})
+.then(function(){osmBusy=false;$("osmgo").disabled=false;$("osmgo").textContent="Search this area"})}
+var XY={"Little Sprouts Learning Center":[95,215],"Miss Dana’s Family Daycare":[470,100],"Bright Path Preschool":[450,335],"After the Bell Club":[170,255],"Nightlight Care Co-op":[320,235],"Tiny Steps Home Childcare":[190,80],"Sunny Days Academy":[550,145],"Weekend Wonders":[545,320]};
+var SHP={Center:'<circle class="sh" r="11"/>',Home:'<rect class="sh" x="-10" y="-10" width="20" height="20" rx="3"/>',Preschool:'<path class="sh" d="M0-13L12 9H-12Z"/>',"After-school":'<path class="sh" d="M0-13L13 0 0 13-13 0Z"/>'};
+var sel=null;
+var saved={},cur=null,$=function(i){return document.getElementById(i)};
+function mins(s){var m=s.match(/(\d+):(\d+) (am|pm)/),h=+m[1]%12+(m[3]=="pm"?12:0);return h*60+ +m[2]}
+function filt(){
+var q=$("q").value.trim().toLowerCase(),ty=[].slice.call(document.querySelectorAll("[name=type]:checked")).map(function(x){return x.value}),a=$("age").value,mx=+$("max").value;
+var r=P.filter(function(x){
+if(q&&(x.n+" "+x.h+" "+x.z).toLowerCase().indexOf(q)<0)return false;
+if(ty.length&&ty.indexOf(x.t)<0)return false;
+if(a&&x.ages.indexOf(a)<0)return false;
+if(x.p>mx)return false;
+if($("early").checked&&mins(x.o)>390)return false;
+if($("late").checked&&mins(x.c)<=1080)return false;
+if($("wknd").checked&&!x.w)return false;
+if($("subsidy").checked&&!x.s)return false;
+if($("spots").checked&&!x.sp)return false;
+return true});
+var s=$("sort").value;
+r.sort(function(a,b){if(s=="price")return a.p-b.p;if(s=="saved")return (saved[b.n]?1:0)-(saved[a.n]?1:0)||a.n.localeCompare(b.n);return a.n.localeCompare(b.n)});
+return r}
+function drawMap(r){
+var ids=r.map(function(x){return P.indexOf(x)});
+if(sel!==null&&ids.indexOf(sel)<0)sel=null;
+initL();if(GM)drawL(r,ids);else $("pins").innerHTML=r.map(function(x){var i=P.indexOf(x),c=XY[x.n]||[320,200];
+return '<g class="pin t-'+x.t+(saved[x.n]?' sv':'')+(sel===i?' sel':'')+'" transform="translate('+c[0]+' '+c[1]+')" tabindex="0" role="button" data-i="'+i+'" aria-label="'+esc(x.n)+', '+x.t+', $'+x.p+' per week"><circle class="ring" r="21"/>'+SHP[x.t]+'<text class="pr" y="29">$'+x.p+'</text></g>'}).join("");
+var m=$("mapinfo");
+if(sel===null){m.className="mapinfo";m.innerHTML='<span class="sub">'+(r.length?'Select a pin to see details. Showing '+r.length+' of '+P.length+' providers on the map.':'No providers to show on the map.')+'</span>';return}
+var x=P[sel];m.className="mapinfo has t-"+x.t;
+m.innerHTML='<h3>'+esc(x.n)+'</h3><div class="sub"><b class="typ">'+x.t+'</b> '+x.h+', '+x.z+' · $'+x.p+' per week</div><div class="sub">Hours '+x.o+' to '+x.c+(x.s?' · Accepts assistance':'')+'</div><div class="actions"><button class="primary" data-i="'+sel+'" data-a="inq">'+ml()+'</button><button class="ghost" data-i="'+sel+'" data-a="card">View listing</button><button class="ghost" data-i="'+sel+'" data-a="save" aria-pressed="'+(!!saved[x.n])+'">'+(saved[x.n]?'Saved':'Save')+'</button></div>'}
+function pick(e){var g=e.target.closest(".pin");if(!g)return;if(e.type=="keydown"){if(e.key!="Enter"&&e.key!=" ")return;e.preventDefault()}
+sel=+g.dataset.i;var i=sel;draw();var n=document.querySelector('.pin[data-i="'+i+'"]');if(n&&e.type=="keydown")n.focus()}
+$("map").addEventListener("click",pick);$("map").addEventListener("keydown",pick);
+var AL={infant:"Infants",toddler:"Toddlers",preschool:"Preschool",school:"School age"};
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function draw(){
+$("maxv").textContent="$"+$("max").value;
+document.querySelector(".mapbox").hidden=!USR;
+if(!USR){$("count").textContent="Log in to search";$("list").innerHTML='<div class="empty">'+ART.lock+'<p><b>Log in or sign up to search for child care.</b></p><p>It’s free, and it also lets you save favorites and message providers.</p><button class="primary" data-a="login" type="button" style="margin-top:12px">Log in / Sign up</button></div>';return}
+var r=filt();
+$("count").textContent=r.length+(r.length==1?" provider":" providers")+" found";
+drawMap(r);
+if(!r.length){$("list").innerHTML='<div class="empty">No providers match these filters. Try raising the price limit or clearing a filter.</div>';return}
+$("list").innerHTML=r.map(function(x,i){var k=x.n;
+return '<article id="c'+P.indexOf(x)+'" class="card t-'+x.t+(saved[k]?' saved':'')+'"><div class="top"><div class="idn">'+ART[x.t]+'<div><h3>'+esc(x.n)+'</h3><div class="sub"><b class="typ">'+x.t+'</b> '+x.h+', '+x.z+'</div></div></div><div class="price">$'+x.p+'<small>per week</small></div></div>'
++'<div class="sub">'+esc(x.d)+'</div>'
++'<div class="tags">'+x.ages.map(function(g){return '<span class="tag">'+AL[g]+'</span>'}).join("")+(x.s?'<span class="tag sub-ok">Accepts assistance</span>':'')+(x.w?'<span class="tag">Weekends</span>':'')+'</div>'
++'<div>Hours '+x.o+' to '+x.c+' · '+(x.sp?'<span class="open">Openings now</span>':'<span class="sub">Waitlist only</span>')+'</div>'
++'<div class="actions"><button class="primary" data-i="'+P.indexOf(x)+'" data-a="inq">'+ml()+'</button><button class="ghost" data-i="'+P.indexOf(x)+'" data-a="save" aria-pressed="'+(!!saved[k])+'">'+(saved[k]?'Saved':'Save')+'</button><button class="ghost" data-i="'+P.indexOf(x)+'" data-a="map">Show on map</button></div></article>'}).join("")}
+function act(e){var b=e.target.closest("button");if(!b||!b.dataset.a)return;var x=P[+b.dataset.i];
+if(b.dataset.a=="save"){saved[x.n]=!saved[x.n];persist();draw()}
+else if(b.dataset.a=="map"){sel=+b.dataset.i;draw();(GM?$("gmap"):$("map")).scrollIntoView({behavior:"smooth",block:"center"})}
+else if(b.dataset.a=="card"){var c=$("c"+b.dataset.i);if(c){c.scrollIntoView({behavior:"smooth",block:"center"});c.focus&&c.setAttribute("tabindex","-1");c.focus()}}
+else if(b.dataset.a=="inq"){need(function(){openChat(x)})}}
+function act0(e){var b=e.target.closest("button");if(b&&b.dataset.a=="login"){need(draw);return}act(e)}
+$("list").addEventListener("click",act0);$("mapinfo").addEventListener("click",act);
+document.querySelectorAll("aside input,aside select,#sort").forEach(function(el){el.addEventListener("input",draw)});
+$("go").onclick=function(){need(draw)};$("q").addEventListener("input",draw);
+var PAL={
+default:{n:"Standard",d:"Blue, coral, purple, and green",L:null,D:null},
+rg:{n:"Red-green friendly",d:"For protanopia and deuteranopia (red-green color blindness)",L:{"--c-center":"#0072B2","--c-home":"#B85C00","--c-pre":"#A8457F","--c-after":"#00775A"},D:{"--c-center":"#7CC4F5","--c-home":"#F2A65A","--c-pre":"#E8A0CB","--c-after":"#5FD3AC"}},
+by:{n:"Blue-yellow friendly",d:"For tritanopia (blue-yellow color blindness)",L:{"--c-center":"#00747F","--c-home":"#B71C1C","--c-pre":"#424242","--c-after":"#8A6100"},D:{"--c-center":"#4FD1DE","--c-home":"#FF8A80","--c-pre":"#CFCFCF","--c-after":"#F5C451"}},
+hc:{n:"High contrast",d:"Black and white with strong outlines",L:{"--bg":"#fff","--surface":"#fff","--ink":"#000","--muted":"#222","--line":"#000","--brand":"#000","--brand-ink":"#fff","--hero":"#fff","--on-tc":"#fff","--c-center":"#000","--c-home":"#000","--c-pre":"#000","--c-after":"#000"},D:{"--bg":"#000","--surface":"#000","--ink":"#fff","--muted":"#ddd","--line":"#fff","--brand":"#fff","--brand-ink":"#000","--hero":"#000","--on-tc":"#000","--c-center":"#fff","--c-home":"#fff","--c-pre":"#fff","--c-after":"#fff"}}
+};
+var ALLV=["--bg","--surface","--ink","--muted","--line","--brand","--brand-ink","--hero","--on-tc","--c-center","--c-home","--c-pre","--c-after"];
+var CV=["--c-center","--c-home","--c-pre","--c-after"];
+var S={pal:"default",theme:"auto",big:false};
+try{var sv=JSON.parse(localStorage.getItem("ccf-settings")||"null");if(sv&&PAL[sv.pal])S=sv}catch(e){}
+function sw(k){var c=PAL[k].L||{"--c-center":"#1f62c4","--c-home":"#d63f3c","--c-pre":"#7240c4","--c-after":"#11805a"};return CV.map(function(v){return '<i style="background:'+c[v]+'"></i>'}).join("")}
+$("palopts").innerHTML=Object.keys(PAL).map(function(k){return '<label class="opt"><input type="radio" name="pal" value="'+k+'"><span><b>'+PAL[k].n+'</b><span class="sw">'+sw(k)+'</span><br><span class="sub">'+PAL[k].d+'</span></span></label>'}).join("");
+function apply(){
+var r=document.documentElement;ALLV.forEach(function(v){r.style.removeProperty(v)});
+var dark=S.theme=="dark"||(S.theme=="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
+r.setAttribute("data-theme",dark?"dark":"light");
+var p=PAL[S.pal][dark?"D":"L"];if(p)Object.keys(p).forEach(function(k){r.style.setProperty(k,p[k])});
+r.style.fontSize=S.big?"118%":"";
+document.querySelectorAll("[name=pal]").forEach(function(x){x.checked=x.value==S.pal});
+document.querySelectorAll("[name=theme]").forEach(function(x){x.checked=x.value==S.theme});
+$("bigtxt").checked=!!S.big}
+function save(){try{localStorage.setItem("ccf-settings",JSON.stringify(S))}catch(e){}}
+$("sdlg").addEventListener("change",function(e){var t=e.target;if(t.name=="pal")S.pal=t.value;else if(t.name=="theme")S.theme=t.value;else if(t.id=="bigtxt")S.big=t.checked;apply();save()});
+$("setbtn").onclick=function(){$("sdlg").showModal()};
+$("sclose").onclick=function(){$("sdlg").close()};
+$("sreset").onclick=function(){S={pal:"default",theme:"auto",big:false};apply();save()};
+try{window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",apply)}catch(e){}
+apply();
+$("reset").onclick=function(){document.querySelectorAll("aside input[type=checkbox]").forEach(function(c){c.checked=false});$("age").value="";$("max").value=400;$("q").value="";draw()};
+
+var mem={},USR=null,pend=null,mode="in",cprov=null;
+function lget(k,d){if(k in mem)return mem[k];try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function lput(k,v){try{localStorage.setItem(k,JSON.stringify(v));delete mem[k]}catch(e){mem[k]=v}}
+function hex(b){return[].map.call(new Uint8Array(b),function(x){return("0"+x.toString(16)).slice(-2)}).join("")}
+function hashPw(pw,salt){
+if(window.crypto&&crypto.subtle){var enc=new TextEncoder();
+return crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]).then(function(k){return crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(salt),iterations:100000,hash:"SHA-256"},k,256)}).then(hex)}
+var h=5381,t=salt+pw;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return Promise.resolve("f"+h)}
+function newSalt(){if(window.crypto&&crypto.getRandomValues)return hex(crypto.getRandomValues(new Uint8Array(16)));return String(Math.random()).slice(2)}
+function ml(){return USR?"Message provider":"Log in to message"}
+function acctUI(){
+if(USR&&USR.owner){$("acct").innerHTML='<span class="tag sub-ok">Owner view</span><button class="ghost" data-k="dash" type="button">Dashboard</button><button class="ghost" data-k="saved" type="button">Saved ('+nsaved()+')</button><button class="ghost" data-k="msgs" type="button">My messages</button><button class="ghost" data-k="exit" type="button">Exit owner mode</button>';return}
+$("acct").innerHTML=USR?'<span class="sub">Hi, '+esc(USR.name.split(" ")[0])+'</span><button class="ghost" data-k="saved" type="button">Saved ('+nsaved()+')</button><button class="ghost" data-k="msgs" type="button">My messages</button><button class="ghost" data-k="out" type="button">Log out</button>':'<button class="primary" data-k="in" type="button">Log in / Sign up</button>'}
+function setMode(m){mode=m;var up=m=="up";
+$("at").textContent=up?"Create your account":"Log in";$("aname").hidden=!up;$("asub").textContent=up?"Create account":"Log in";
+$("ahint").textContent=up?"(at least 8 characters)":"";$("apw").autocomplete=up?"new-password":"current-password";
+$("tabin").setAttribute("aria-pressed",!up);$("tabup").setAttribute("aria-pressed",up);$("aerr").hidden=true}
+function openAuth(m){setMode(m||"in");$("apw").value="";$("adlg").showModal()}
+function aerr(t){$("aerr").textContent=t;$("aerr").hidden=false}
+function need(fn){if(USR){fn();return}pend=fn;openAuth("in")}
+function finish(u){USR=u;lput("ccf-session",u.email);saved=lget("ccf-saved:"+u.email,{});var f=pend;pend=null;$("adlg").close();acctUI();draw();if(f)f()}
+$("tabin").onclick=function(){setMode("in")};$("tabup").onclick=function(){setMode("up")};
+$("aclose").onclick=function(){$("adlg").close()};
+$("adlg").addEventListener("close",function(){pend=null});
+$("adlg").addEventListener("keydown",function(e){if(e.key=="Enter"&&e.target.tagName=="INPUT"){e.preventDefault();$("asub").click()}});
+$("asub").onclick=function(){
+var em=$("ae").value.trim().toLowerCase(),pw=$("apw").value,nm=$("an").value.trim(),users=lget("ccf-users",{});
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){aerr("Enter a valid email address.");return}
+if(mode=="up"){
+if(!nm){aerr("Enter your name.");return}
+if(pw.length<8){aerr("Choose a password with at least 8 characters.");return}
+if(users[em]){aerr("An account with this email already exists. Try logging in instead.");return}
+var salt=newSalt();hashPw(pw,salt).then(function(h){users[em]={name:nm,salt:salt,hash:h};lput("ccf-users",users);finish({email:em,name:nm})})}
+else{var u=users[em];if(!u){aerr("Email or password didn't match.");return}
+hashPw(pw,u.salt).then(function(h){if(h!==u.hash){aerr("Email or password didn't match.");return}finish({email:em,name:u.name})})}};
+$("acct").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+if(b.dataset.k=="in")openAuth("in");
+else if(b.dataset.k=="out"){USR=null;saved={};lput("ccf-session",null);$("vdlg").open&&$("vdlg").close();$("cdlg").open&&$("cdlg").close();$("mdlg").open&&$("mdlg").close();acctUI();draw()}
+else if(b.dataset.k=="msgs")openMsgs();else if(b.dataset.k=="saved")openSaved();else if(b.dataset.k=="dash")openDash();else if(b.dataset.k=="exit"){lput("ccf-owner",false);USR=null;saved={};["vdlg","cdlg","mdlg","odlg"].forEach(function(i){$(i).open&&$(i).close()});acctUI();draw()}});
+function chats(){return lget("ccf-chats",{})}
+function thread(em,pn){var c=chats();return(c[em]&&c[em][pn])||[]}
+function addMsg(em,pn,f,t){var c=chats();c[em]=c[em]||{};c[em][pn]=c[em][pn]||[];c[em][pn].push({f:f,t:t,at:Date.now()});lput("ccf-chats",c)}
+function tm(at){return new Date(at).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}
+function renderChat(){var l=$("clog");if(!cprov||!USR)return;
+l.innerHTML=thread(USR.email,cprov.n).map(function(m){return'<div class="msg '+(m.f=="me"?"me":"them")+'">'+esc(m.t)+'<time>'+(m.f=="me"?"You":esc(cprov.n))+' · '+tm(m.at)+'</time></div>'}).join("");
+l.scrollTop=l.scrollHeight}
+function openChat(x){cprov=x;$("ct").textContent="Chat with "+x.n;
+$("cs").textContent="Signed in as "+USR.name+". Demo: replies are automatic and nothing is sent to a real provider.";
+if(!thread(USR.email,x.n).length)addMsg(USR.email,x.n,"them","Hi! Thanks for reaching out to "+x.n+". Tell us your child’s age and when you need care.");
+renderChat();$("cin").value="";$("cdlg").showModal();$("cin").focus()}
+function sendMsg(){var t=$("cin").value.trim();if(!t||!cprov||!USR)return;
+var em=USR.email,pn=cprov.n,first=USR.name.split(" ")[0];
+addMsg(em,pn,"me",t);$("cin").value="";renderChat();
+var count=thread(em,pn).filter(function(m){return m.f=="me"}).length;
+setTimeout(function(){addMsg(em,pn,"them",count==1?"Thanks, "+first+"! We got your message and a staff member will confirm availability within one business day.":"Got it, thank you. We’ve added that to your request and will follow up soon.");
+if(USR&&USR.email==em&&cprov&&cprov.n==pn&&$("cdlg").open)renderChat()},900)}
+$("csend").onclick=sendMsg;
+$("cin").addEventListener("keydown",function(e){if(e.key=="Enter"){e.preventDefault();sendMsg()}});
+$("cclose").onclick=function(){$("cdlg").close()};
+function openMsgs(){var c=(chats()[USR.email])||{},names=Object.keys(c);
+$("mlist").innerHTML=names.length?names.map(function(n){var i=P.map(function(x){return x.n}).indexOf(n),t=c[n],last=t[t.length-1];
+return'<button class="conv" data-i="'+i+'" type="button"><b>'+esc(n)+'</b><small>'+esc(last.t.slice(0,70))+'</small></button>'}).join(""):'<p class="sub">No conversations yet. Choose "Message provider" on any listing to start one.</p>';
+$("mdlg").showModal()}
+$("mlist").addEventListener("click",function(e){var b=e.target.closest(".conv");if(!b)return;$("mdlg").close();openChat(P[+b.dataset.i])});
+$("mclose").onclick=function(){$("mdlg").close()};
+(function(){var em=lget("ccf-session",null),u=em&&lget("ccf-users",{})[em];if(u){USR={email:em,name:u.name};saved=lget("ccf-saved:"+em,{})}})();
+
+function nsaved(){return Object.keys(saved).filter(function(k){return saved[k]}).length}
+function persist(){if(USR)lput("ccf-saved:"+USR.email,saved);acctUI()}
+function gq(x){return encodeURIComponent((x.a?x.a+", ":"")+x.z)}
+function miniMap(x){var c=XY[x.n]||[320,200],w=240,h=150,vx=Math.max(0,Math.min(640-w,c[0]-w/2)),vy=Math.max(0,Math.min(400-h,c[1]-h/2));
+return'<svg class="mini" viewBox="'+vx+' '+vy+' '+w+' '+h+'" role="img" aria-label="Sketch map: '+esc(x.n)+' is in '+esc(x.h)+', '+esc(x.z)+'">'+$("mapbg").innerHTML+'<g class="pin t-'+x.t+'" transform="translate('+c[0]+' '+c[1]+')"><circle r="26" class="s-t" opacity=".2"/>'+SHP[x.t]+'<text class="pr" y="30">$'+x.p+'</text></g></svg>'}
+function openSaved(){
+var ids=[],useL=!!window.L&&!gFail;P.forEach(function(x,i){if(saved[x.n])ids.push(i)});
+clearMM();
+$("vlist").innerHTML=ids.length?ids.map(function(i){var x=P[i];
+return'<article class="t-'+x.t+'"><div class="idn">'+ART[x.t]+'<div><h3>'+esc(x.n)+'</h3><div class="sub"><b class="typ">'+x.t+'</b> $'+x.p+' per week</div></div></div>'
++'<div class="minimap'+(useL?' lm':'')+'" data-i="'+i+'">'+(useL?'':miniMap(x))+'</div>'
++'<div class="sub"><b>Location:</b> '+esc(x.a?x.a+", ":"")+esc(x.h)+', '+esc(x.z)+' (sample listing; sketch map is approximate)</div>'
++'<div class="actions">'+(useL?'':'<button class="ghost" data-a="street" data-i="'+i+'" type="button">Show street map</button>')
++'<a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+gq(x)+'">Open in Google Maps</a>'
++'<a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+gq(x)+'">Directions</a>'
++'<button class="primary" data-a="inq" data-i="'+i+'" type="button">Message provider</button>'
++'<button class="ghost" data-a="rm" data-i="'+i+'" type="button">Remove</button></div></article>'}).join(""):'<div class="empty"><p><b>No saved centers yet.</b></p><p>Choose Save on any listing and it will show up here with a map.</p></div>';
+if(!$("vdlg").open)$("vdlg").showModal();
+if(useL)initMini(ids)}
+$("vlist").addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!b.dataset.a)return;var i=+b.dataset.i,x=P[i],a=b.dataset.a;
+if(a=="rm"){saved[x.n]=false;persist();draw();openSaved()}
+else if(a=="inq"){$("vdlg").close();need(function(){openChat(x)})}
+else if(a=="street"){var m=b.closest("article").querySelector(".minimap"),on=b.getAttribute("aria-pressed")=="true";
+if(on){m.innerHTML=miniMap(x);b.textContent="Show street map";b.setAttribute("aria-pressed","false")}
+else{m.innerHTML='<iframe title="Street map near '+esc(x.n)+'" loading="lazy" referrerpolicy="no-referrer" src="https://maps.google.com/maps?q='+gq(x)+'&z=14&output=embed"></iframe>';b.textContent="Show sketch map";b.setAttribute("aria-pressed","true")}}});
+$("vclose").onclick=function(){$("vdlg").close()};$("vdlg").addEventListener("close",clearMM);
+
+var OWNER_KEY="Rnp2QL668_NsyUiemsw";
+function openDash(){
+var users=lget("ccf-users",{}),chats=lget("ccf-chats",{}),em=Object.keys(users),h='<p><b>'+P.length+'</b> providers listed · <b>'+em.length+'</b> visitor accounts on this browser</p><h4>Accounts</h4>';
+h+=em.length?'<ul>'+em.map(function(e){var n=Object.keys(lget("ccf-saved:"+e,{})).filter(function(k){return lget("ccf-saved:"+e,{})[k]}).length;return'<li>'+esc(users[e].name)+' · '+esc(e)+' · '+n+' saved</li>'}).join("")+'</ul>':'<p class="sub">No visitor accounts yet.</p>';
+h+='<h4>All conversations</h4>';var any=false;
+Object.keys(chats).forEach(function(e){Object.keys(chats[e]).forEach(function(pn){any=true;var t=chats[e][pn];
+h+='<details><summary>'+esc(e)+' → '+esc(pn)+' ('+t.length+')</summary><ul>'+t.map(function(m){return'<li><b>'+(m.f=="me"?"Visitor":"Provider")+':</b> '+esc(m.t)+'</li>'}).join("")+'</ul></details>'})});
+if(!any)h+='<p class="sub">No conversations yet.</p>';
+$("olist").innerHTML=h;$("odlg").showModal()}
+$("oclose").onclick=function(){$("odlg").close()};
+(function(){var m=/[#&]owner=([^&]+)/.exec(location.hash);
+if(m&&decodeURIComponent(m[1])===OWNER_KEY){lput("ccf-owner",true);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
+if(lget("ccf-owner",false)){USR={email:"owner@site",name:"Site owner",owner:true};saved=lget("ccf-saved:owner@site",{})}})();
+$("osmgo").onclick=searchArea;
+$("osmshow").addEventListener("change",function(){if(!GM||!GO)return;if(this.checked)GM.addLayer(GO);else GM.removeLayer(GO)});
+acctUI();
+draw();
+</script>
+</body>
+</html>
